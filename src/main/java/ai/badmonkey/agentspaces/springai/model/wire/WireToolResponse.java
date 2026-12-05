@@ -15,8 +15,26 @@
  */
 package ai.badmonkey.agentspaces.springai.model.wire;
 
+import java.util.List;
+
 /**
  * A tool's result, returned to the model.
+ *
+ * @param id           the tool call's id
+ * @param name         the tool's name
+ * @param responseData the result as text
+ * @param isError      whether the tool failed (0.8.0)
+ * @param content      the result's parts when it is more than text, media for example (0.8.0); empty otherwise
  */
-public record WireToolResponse(String id, String name, String responseData) {
+public record WireToolResponse(String id, String name, String responseData, boolean isError, List<WirePart> content) {
+
+    /** Normalizes absent content. */
+    public WireToolResponse {
+        content = content == null ? List.of() : List.copyOf(content);
+    }
+
+    /** A text result: the 0.7.0 shape. */
+    public WireToolResponse(String id, String name, String responseData) {
+        this(id, name, responseData, false, List.of());
+    }
 }

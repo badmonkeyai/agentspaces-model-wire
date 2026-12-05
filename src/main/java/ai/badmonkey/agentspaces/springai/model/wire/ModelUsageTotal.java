@@ -28,7 +28,15 @@ package ai.badmonkey.agentspaces.springai.model.wire;
  * @param completionTokens completion tokens so far
  * @param totalTokens      total tokens so far
  * @param sinceMillis      when this peer's count started, epoch millis
+ * @param cacheReadTokens  input tokens read from the provider's prompt cache so far (0.8.0)
+ * @param cacheWriteTokens input tokens written to the provider's prompt cache so far (0.8.0)
  */
 public record ModelUsageTotal(String model, String peer, long promptTokens, long completionTokens,
-                              long totalTokens, long sinceMillis) {
+                              long totalTokens, long sinceMillis, long cacheReadTokens, long cacheWriteTokens) {
+
+    /** The 0.7.0 shape, with no cache counts. */
+    public ModelUsageTotal(String model, String peer, long promptTokens, long completionTokens, long totalTokens,
+                           long sinceMillis) {
+        this(model, peer, promptTokens, completionTokens, totalTokens, sinceMillis, 0, 0);
+    }
 }

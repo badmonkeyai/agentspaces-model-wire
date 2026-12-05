@@ -43,14 +43,18 @@ class WireGoldenTest {
         WireMessage user = new WireMessage("user", "Plan the offsite", List.of(), List.of(),
                 List.of(new WireMedia("image/png", "map.png", new byte[] {1, 2, 3}, null)),
                 Map.of("k", "v"));
-        WireMessage assistant = new WireMessage("assistant", "", List.of(
-                new WireToolCall("call-1", "function", "fleet_pricer", "{\"orderId\":\"1\"}")),
-                List.of(), List.of(), Map.of());
+        WireToolCall call = new WireToolCall("call-1", "function", "fleet_pricer", "{\"orderId\":\"1\"}");
+        // 0.8.0: the reasoning and its signature travel as parts beside the flat view (SAA-M-10).
+        WireMessage assistant = new WireMessage("assistant", "", List.of(call), List.of(), List.of(), Map.of(),
+                List.of(new WirePart(WirePart.REASONING, "price the order first", "pricing", null, null, null,
+                                new WirePayload("anthropic", "signature", "sig-abc"), Map.of("provider", "anthropic"),
+                                null, null),
+                        new WirePart(WirePart.TOOL_CALL, null, null, call, null, null, null, Map.of(), null, null)));
         WireMessage tool = new WireMessage("tool", "", List.of(), List.of(
-                new WireToolResponse("call-1", "fleet_pricer", "{\"total\":28.5}")),
+                new WireToolResponse("call-1", "fleet_pricer", "{\"total\":28.5}", false, List.of())),
                 List.of(), Map.of());
         WireOptions options = new WireOptions("gpt-4.1-mini", 0.2, 512, 0.9, 40, 0.0, 0.0,
-                List.of("END"));
+                List.of("END"), Map.of("chat_template_kwargs", "{\"enable_thinking\":false}"));
         WireUsage usage = new WireUsage(12, 34, 46);
         Map<String, Object> v = new LinkedHashMap<>();
         v.put("ModelRequest", new ModelRequest("req-1", "gpt-4.1-mini", List.of(user, assistant, tool),
@@ -63,9 +67,18 @@ class WireGoldenTest {
                         List.of(), Map.of()), null)), false, null, null, "peer-a"));
         v.put("ModelCancel", new ModelCancel("req-1", "analyst"));
         v.put("ConversationSnapshot", new ConversationSnapshot("conv-1", 2, List.of(user)));
-        v.put("ModelUsage", new ModelUsage("gpt-4.1-mini", "openai", 12, 34, 46, "analyst", "peer-b"));
-        v.put("ModelUsageTotal", new ModelUsageTotal("gpt-4.1-mini", "peer-b", 120, 340, 460, 1700000000000L));
+        v.put("ModelUsage", new ModelUsage("gpt-4.1-mini", "openai", 12, 34, 46, "analyst", "peer-b",
+                "gpt-4.1", 8, 2, "peer-c/analyst", "analyst:entry-1", 840, "resp_01"));
+        v.put("ModelUsageTotal", new ModelUsageTotal("gpt-4.1-mini", "peer-b", 120, 340, 460, 1700000000000L, 80, 20));
         v.put("ModelAttempt", new ModelAttempt("req-1", 2, "peer-c"));
+        // 0.8.0: session memory, an append-only log shared by both runtimes (SAA-M-01).
+        v.put("SessionRecord", new SessionRecord("conv-1", java.time.Instant.parse("2026-12-04T10:15:30.123456Z"),
+                java.time.Instant.parse("2026-12-05T10:15:30Z"),
+                Map.of("principalName", "\"alice\"", "agentName", "\"analyst\"")));
+        v.put("SessionEventRecord_message", new SessionEventRecord("evt-2", "conv-1", 2, 2,
+                java.time.Instant.parse("2026-12-04T10:15:31.5Z"), "MESSAGE", "ASSISTANT", "", assistant,
+                Map.of(), Map.of("model", "\"gpt-4.1-mini\"", "latencyMs", "230"), false));
+        v.put("SessionLock", new SessionLock("conv-1", 2, 2));
         return v;
     }
 

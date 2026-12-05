@@ -27,10 +27,13 @@ import java.util.Map;
  * @param toolResponses the tool results a tool message carries
  * @param media         media attached to a user or assistant message
  * @param metadata      string-valued message metadata
+ * @param parts         the message's ordered parts, when its flat view would lose something (reasoning, a provider
+ *                      payload, attributes, an unknown part, several texts, a tool result's error or rich content);
+ *                      empty otherwise. When present, a reader rebuilds the message from them (0.8.0, SAA-M-10)
  */
 public record WireMessage(String role, String text, List<WireToolCall> toolCalls,
                           List<WireToolResponse> toolResponses, List<WireMedia> media,
-                          Map<String, String> metadata) {
+                          Map<String, String> metadata, List<WirePart> parts) {
 
     /** Normalizes absent lists and maps to empty ones. */
     public WireMessage {
@@ -38,5 +41,12 @@ public record WireMessage(String role, String text, List<WireToolCall> toolCalls
         toolResponses = toolResponses == null ? List.of() : List.copyOf(toolResponses);
         media = media == null ? List.of() : List.copyOf(media);
         metadata = metadata == null ? Map.of() : Map.copyOf(metadata);
+        parts = parts == null ? List.of() : List.copyOf(parts);
+    }
+
+    /** The flat message, with no parts: the 0.7.0 shape. */
+    public WireMessage(String role, String text, List<WireToolCall> toolCalls, List<WireToolResponse> toolResponses,
+                       List<WireMedia> media, Map<String, String> metadata) {
+        this(role, text, toolCalls, toolResponses, media, metadata, List.of());
     }
 }
