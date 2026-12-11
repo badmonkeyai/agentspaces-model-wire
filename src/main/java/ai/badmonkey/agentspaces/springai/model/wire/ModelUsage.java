@@ -37,8 +37,9 @@ package ai.badmonkey.agentspaces.springai.model.wire;
  * @param cacheWriteTokens input tokens written to the provider's prompt cache, 0 when none or unknown
  * @param requester        for a call served by the fleet model service, the requester the {@code ModelRequest}
  *                         named; empty otherwise
- * @param run              the take the call ran under, {@code <agent>:<entry id>} (a served Spring AI Agent's run id),
- *                         or empty when unattributed
+ * @param run              the run the call belongs to, {@code <agent>:<id>}: a served Spring AI Agent's take
+ *                         ({@code <agent>:<entry id>}), or a plan's root run, which a sub-agent's or a delegated worker's
+ *                         calls share with their root (srad/sub-agents.md D4); empty when unattributed
  * @param durationMillis   how long the call took, 0 when unknown
  * @param responseId       the provider's id for the response, or empty
  */
