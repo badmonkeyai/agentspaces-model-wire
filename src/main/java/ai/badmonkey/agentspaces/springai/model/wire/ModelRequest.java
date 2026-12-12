@@ -29,15 +29,26 @@ import java.util.List;
  * @param tools     tool definitions the model may call; the caller runs the tools
  * @param stream    whether the caller consumes a stream of {@link ModelChunk}s
  * @param requester the requesting peer, for attribution
+ * @param run       the caller's run the call is made in ({@code <agent>:<entry id>} of the take it runs under, the
+ *                  same on every replica that resumes it), for attribution; empty when the caller is not in a take.
+ *                  The serving peer's usage records it as {@code ModelUsage.run}, so a run's model calls are counted
+ *                  together whichever replica made them (0.8.0)
  */
 public record ModelRequest(String requestId, String model, List<WireMessage> messages,
                            WireOptions options, List<WireToolDefinition> tools,
-                           boolean stream, String requester) {
+                           boolean stream, String requester, String run) {
 
-    /** Normalizes absent lists. */
+    /** Normalizes absent lists and text. */
     public ModelRequest {
         messages = messages == null ? List.of() : List.copyOf(messages);
         tools = tools == null ? List.of() : List.copyOf(tools);
         model = model == null ? "" : model;
+        run = run == null ? "" : run;
+    }
+
+    /** The 0.7.0 shape, with no run. */
+    public ModelRequest(String requestId, String model, List<WireMessage> messages, WireOptions options,
+                        List<WireToolDefinition> tools, boolean stream, String requester) {
+        this(requestId, model, messages, options, tools, stream, requester, "");
     }
 }

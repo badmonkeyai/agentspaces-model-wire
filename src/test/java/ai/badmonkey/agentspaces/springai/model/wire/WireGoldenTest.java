@@ -59,7 +59,7 @@ class WireGoldenTest {
         Map<String, Object> v = new LinkedHashMap<>();
         v.put("ModelRequest", new ModelRequest("req-1", "gpt-4.1-mini", List.of(user, assistant, tool),
                 options, List.of(new WireToolDefinition("fleet_pricer", "Prices an order",
-                        "{\"type\":\"object\"}")), true, "analyst"));
+                        "{\"type\":\"object\"}")), true, "analyst", "desk:entry-1"));
         v.put("ModelResponse", new ModelResponse("req-1", "gpt-4.1-mini",
                 List.of(new WireGeneration(assistant, "TOOL_CALLS")), usage, null, "peer-a", 1));
         v.put("ModelChunk", new ModelChunk("req-1", 1, 3,
