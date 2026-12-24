@@ -39,7 +39,7 @@ package ai.badmonkey.agentspaces.springai.model.wire;
  *                         named; empty otherwise
  * @param run              the run the call belongs to, {@code <agent>:<id>}: a served Spring AI Agent's take
  *                         ({@code <agent>:<entry id>}), or a plan's root run, which a sub-agent's or a delegated worker's
- *                         calls share with their root (srad/sub-agents.md D4); empty when unattributed
+ *                         calls share with their root, so a whole run's spend adds up; empty when unattributed
  * @param durationMillis   how long the call took, 0 when unknown
  * @param responseId       the provider's id for the response, or empty
  */

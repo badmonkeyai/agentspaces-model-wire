@@ -39,7 +39,7 @@ Gradle Kotlin DSL (`build.gradle.kts`):
 
 ```kotlin
 dependencies {
-    implementation("ai.badmonkey.agentspaces:agentspaces-model-wire:0.6.0")
+    implementation("ai.badmonkey.agentspaces:agentspaces-model-wire:0.8.0")
 }
 ```
 
@@ -47,7 +47,7 @@ Gradle Groovy DSL (`build.gradle`):
 
 ```groovy
 dependencies {
-    implementation 'ai.badmonkey.agentspaces:agentspaces-model-wire:0.6.0'
+    implementation 'ai.badmonkey.agentspaces:agentspaces-model-wire:0.8.0'
 }
 ```
 
